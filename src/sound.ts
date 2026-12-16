@@ -21,7 +21,7 @@ export class JungleSound {
   muted = false;
   musicMuted = false;
 
-  async unlock() {
+  async unlock(music = true) {
     if (!this.context) {
       const context = new AudioContext();
       const output = context.createGain();
@@ -40,7 +40,59 @@ export class JungleSound {
       this.noise = noise;
     }
     if (this.context.state !== 'running') await this.context.resume();
-    this.startMusic();
+    if (music) this.startMusic();
+  }
+
+  cue(name: 'open' | 'rise' | 'squeak' | 'boom' | 'tiny' | 'hop') {
+    if (this.muted || this.context?.state !== 'running') return;
+    const t = this.context.currentTime;
+    if (name === 'open') {
+      for (const [from, volume] of [[55, .1], [82.4, .05], [110.6, .035]]) this.pad(t, 2.7, from, from * 1.02, volume, 'sawtooth', 420);
+      this.pad(t + .3, 2.2, 1568, 1661, .012, 'sine');
+      for (const beat of [.55, 1.25, 1.8, 2.2]) {
+        this.tone(t + beat, .17, 82, 40, .34, 'sine');
+        this.tone(t + beat + .18, .14, 70, 38, .2, 'sine');
+      }
+    } else if (name === 'rise') {
+      this.pad(t, 1.55, 196, 622, .07, 'sawtooth', 1300);
+      this.pad(t, 1.55, 98, 311, .06, 'triangle');
+      for (let i = 0; i < 9; i++) this.air(t + i * .16, .2, 500 + i * 480, .025 + i * .009);
+    } else if (name === 'squeak') {
+      this.poot(t, 2.3, .15, .2);
+      this.tone(t + .05, .2, 620, 1180, .06, 'sine');
+    } else if (name === 'boom') {
+      this.poot(t, .52, 1.2, .6);
+      this.poot(t + .06, .86, .75, .32);
+      this.tone(t, .9, 96, 27, .55, 'sine');
+      this.air(t, 1, 280, .55);
+      this.air(t + .02, .35, 2400, .2);
+      [523, 659, 784, 1047].forEach((note, i) => {
+        this.tone(t + .62 + i * .07, .5, note, note * 1.01, .1, 'triangle');
+        this.tone(t + 1.02, .7, note, note, .07, 'triangle');
+      });
+    } else if (name === 'tiny') this.poot(t, 1.35, .14, .1);
+    else this.poot(t, 1.7, .08, .08);
+  }
+
+  private pad(at: number, duration: number, from: number, to: number, volume: number, type: OscillatorType, cutoff?: number) {
+    const context = this.context;
+    if (!context || !this.output) return;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(from, at);
+    oscillator.frequency.exponentialRampToValueAtTime(to, at + duration);
+    gain.gain.setValueAtTime(.0001, at);
+    gain.gain.linearRampToValueAtTime(volume, at + duration * .75);
+    gain.gain.exponentialRampToValueAtTime(.0001, at + duration);
+    if (cutoff) {
+      const filter = context.createBiquadFilter();
+      filter.frequency.value = cutoff;
+      oscillator.connect(filter).connect(gain);
+    } else oscillator.connect(gain);
+    gain.connect(this.output);
+    oscillator.start(at);
+    oscillator.stop(at + duration);
   }
 
   setMuted(muted: boolean) {
@@ -63,7 +115,7 @@ export class JungleSound {
     }
   }
 
-  private startMusic() {
+  startMusic() {
     if (this.musicMuted || this.musicTimer !== undefined || this.context?.state !== 'running') return;
     this.queueMusic();
     this.musicTimer = globalThis.setInterval(() => this.queueMusic(), 110);
@@ -200,6 +252,7 @@ export class JungleSound {
     if (!context || !output || !this.noise) return;
     const source = context.createBufferSource();
     source.buffer = this.noise;
+    source.loop = true;
     const filter = context.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.value = frequency;

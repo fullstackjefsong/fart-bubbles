@@ -1,6 +1,6 @@
 # Fart Bubbles: Prototype design
 
-- Chapter One contains five regions with eight stages each, on a 1280 x 720 playfield. Seeded fruit runs and authored, mirrored route variants are defined in `src/campaign.ts`. Twin stages move two independent chains; the earliest swept hit chooses the lane, and reaching either gate ends the round.
+- Chapter One contains five regions with eight stages each, on a 1280 x 720 playfield. Seeded fruit runs and authored, mirrored route variants are defined in `src/campaign.ts`. Twin stages move two independent chains; the earliest swept hit chooses the lane, and reaching either gate ends the round. Map stop positions live in `src/map-layout.ts`; the world art in `src/map-art.ts` is baked into one texture, with HTML stage buttons overlaid by percentage.
 - The Phaser scene draws and accepts input. `GameModel` owns the simulation and advances in fixed 60 Hz steps. Tuning lives in `src/game.ts`: 36 px bubbles, 55 px/s chain, 850 px/s shots, and a 160 ms cooldown.
 - The level uses an authored spline sampled into an arc-length table. Each chain bubble stores an ID, color, and ordered distance on the track. 38 px of arc spacing leaves clearance around curves.
 - Collision sweeps each shot against moving bubble centers and chooses the earliest contact. The track tangent determines the insertion side. The front segment moves to make space instead of jumping a bubble diameter in one frame.

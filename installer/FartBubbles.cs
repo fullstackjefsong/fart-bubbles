@@ -27,7 +27,7 @@ static class Launcher
                     throw new InvalidOperationException("Game files are missing. Reinstall Fart Bubbles.");
                 var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FartBubbles", "AppProfile");
                 var start = new ProcessStartInfo(FindBrowser(), "--app=\"" + new Uri(game).AbsoluteUri + "\"" +
-                    " --user-data-dir=\"" + profile + "\" --start-maximized --no-first-run --no-default-browser-check --disable-background-mode")
+                    " --user-data-dir=\"" + profile + "\" --start-maximized --no-first-run --no-default-browser-check --disable-background-mode --autoplay-policy=no-user-gesture-required")
                     { UseShellExecute = false };
                 using (var browser = Process.Start(start))
                 {

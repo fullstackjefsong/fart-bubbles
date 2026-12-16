@@ -65,7 +65,36 @@ export function bubble(g: Graphics, { x, y }: Point, color: Color, r: number, sp
   }
 }
 
-function leaf(g: Graphics, x: number, y: number, angle: number, length: number, width: number, color: number) {
+export function fartBubble(g: Graphics, x: number, y: number, r: number, t: number) {
+  r *= 1 + Math.sin(t * 5.3) * .018;
+  g.fillStyle(0xc9ef8a, .2).fillCircle(x, y, r);
+  g.fillStyle(0xeaffb5, .14).fillCircle(x - r * .12, y - r * .14, r * .78);
+  for (let i = 0; i < 3; i++) {
+    const swirl: Phaser.Math.Vector2[] = [];
+    for (let k = 0; k <= 24; k++) {
+      const a = t * (.7 + i * .2) + i * 2.1 + k * .21;
+      const d = r * (.16 + k * .019);
+      swirl.push(new Phaser.Math.Vector2(x + Math.cos(a) * d, y + Math.sin(a) * d * .86));
+    }
+    g.lineStyle(r * .045, [0x9fcf5a, 0xb8dd6a, 0x86b94a][i], .34).strokePoints(swirl);
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.39 + t * .5;
+    const d = r * (.25 + (i * .37 % 1) * .55) + Math.sin(t * 2 + i) * r * .04;
+    g.fillStyle(0x7fae46, .34).fillCircle(x + Math.cos(a) * d, y + Math.sin(a) * d - Math.sin(t + i) * r * .05, r * (.018 + i % 3 * .008));
+  }
+  [0xff9ad5, 0x9be8ff, 0xfff29a, 0xb7ff9e].forEach((color, i) => {
+    const a = t * .45 + i * 1.57;
+    g.lineStyle(r * .05, color, .5).beginPath().arc(x, y, r * (.975 - i * .012), a, a + 2.3).strokePath();
+  });
+  g.lineStyle(Math.max(1.5, r * .022), 0xffffff, .75).strokeCircle(x, y, r);
+  g.lineStyle(r * .075, 0xffffff, .78).beginPath().arc(x, y, r * .8, 3.65, 4.45).strokePath();
+  g.lineStyle(r * .04, 0xffffff, .55).beginPath().arc(x, y, r * .8, 4.62, 4.8).strokePath();
+  g.fillStyle(0xffffff, .9).fillCircle(x - r * .52, y - r * .3, r * .045);
+  g.fillStyle(0xffffff, .45).fillCircle(x + r * .5, y + r * .52, r * .07);
+}
+
+export function leaf(g: Graphics, x: number, y: number, angle: number, length: number, width: number, color: number) {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   const point = (a: number, b: number) => new Phaser.Math.Vector2(x + a * cos - b * sin, y + a * sin + b * cos);

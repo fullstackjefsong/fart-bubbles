@@ -15,12 +15,13 @@ The launcher needs Edge or Chrome, but no local server or open port. To upgrade 
 - Move the mouse to aim; left-click to fire.
 - Right-click or press **Space** to swap the current and next bubbles.
 - Press **P** or **Esc** to pause or resume. The game also pauses when it loses focus.
-- Press **M** or use **Game sound** to mute or unmute. Sound starts after you click **Play**.
+- Press **M** or use **Game sound** to mute or unmute. The installed app plays the opening cinematic with sound right away; in a regular browser, sound starts on your first click.
 - Toggle **Background music** separately for the original bossa-lofi loop.
 - Press **1** to arm Super Shard (shatters up to four bubbles of the fruit it hits) or **2** to arm Accidental Explosion (blasts the bubbles around the hit). Each gets one shot per attempt, even if you miss. Swap or press the same key again to disarm.
-- Choose **Adventure map** to see all 40 stages. Clear a stage to unlock the next; clear both chains on twin-chain stages. Replay any unlocked stage.
+- The game opens with a short cinematic: a close-up of a perfect bubble pulls back to reveal where it came from. Click or press **Enter** to skip, then click again to open the map. **Title screen** replays the title from the map.
+- The **Adventure map** shows five cartoon worlds, from Banana Jungle to the Cloud Canopy castle. Bobo waits at your current stage and hops ahead when you unlock new ones. Clear a stage to unlock the next; clear both chains on twin-chain stages. Replay any unlocked stage.
 - Earn one star for clearing, two for meeting that stage's time target, and three for also triggering a 2x chain reaction. The map shows your saved best for each stage. The last stage reveals a Chapter Two teaser.
-- **Normal** is the default. Choose **Relaxed** or **Spicy** from the title or map to slow down or speed up the chains. The setting is saved and applies to the next round.
+- **Normal** is the default. Choose **Relaxed** or **Spicy** from the map to slow down or speed up the chains. The setting is saved and applies to the next round.
 
 ## Develop
 

@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { makeRound, readProgress, regions, stages, unlocked } from './campaign';
 import { tuning } from './game';
+import { mapNodes, nodeDistance, regionBanners } from './map-layout';
+
+describe('Adventure map', () => {
+  it('places one readable, in-bounds stop per stage along the trail in order', () => {
+    expect(mapNodes).toHaveLength(stages.length);
+    expect(regionBanners).toHaveLength(regions.length);
+    for (const [i, a] of mapNodes.entries()) {
+      expect(a.x).toBeGreaterThan(40);
+      expect(a.x).toBeLessThan(tuning.width - 40);
+      expect(a.y).toBeGreaterThan(40);
+      expect(a.y).toBeLessThan(tuning.height - 40);
+      for (const b of mapNodes.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(58);
+      if (i) expect(nodeDistance[i]).toBeGreaterThan(nodeDistance[i - 1]);
+    }
+  });
+});
 
 describe('Chapter One', () => {
   it('has 40 different courses across five regions with a gradual Normal speed curve', () => {

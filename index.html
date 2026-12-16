@@ -27,13 +27,25 @@
           <button type="button" id="audio" aria-pressed="true" aria-label="Game sound">Sound on</button>
           <button type="button" id="music" aria-pressed="true" aria-label="Background music">Music on</button>
           <button type="button" id="pause" hidden>Pause</button>
+          <button type="button" id="title" hidden>Title screen</button>
         </div>
       </header>
       <div id="board" aria-label="Fart Bubbles playfield">
         <div id="game"></div>
+        <div id="map-layer" aria-label="Adventure map" hidden></div>
+        <section id="splash" data-phase="presents" aria-label="Fart Bubbles title screen">
+          <div class="shade"></div>
+          <div class="blackout"></div>
+          <p class="caption presents"><img id="emblem" alt="">SONG LABS PRESENTS</p>
+          <p class="caption world">In a world of perfect bubbles&hellip;</p>
+          <p class="caption wrong">&hellip;one came out the wrong end.</p>
+          <h2 id="splash-title"><span class="fart"></span><span class="bubbles"></span></h2>
+          <p class="prompt">Click anywhere to start</p>
+          <p class="badge"><img id="badge" alt="SONG Labs">SONG LABS</p>
+          <button type="button" id="splash-sound" aria-pressed="true" aria-label="Sound and music">&#x1F50A;</button>
+        </section>
         <section id="overlay" aria-labelledby="message">
           <div class="card">
-            <div class="brand" id="brand"><img id="emblem" alt="SONG Labs"><span>SONG LABS PRESENTS</span></div>
             <p class="eyebrow" id="tagline">CHAPTER ONE</p>
             <h2 id="message">Fart Bubbles</h2>
             <p id="detail">A little monkey. A big belly. A surprisingly explosive talent.</p>
@@ -45,13 +57,6 @@
           </div>
         </section>
       </div>
-      <section id="map" aria-labelledby="map-title" hidden>
-        <div class="map-head">
-          <div><p class="eyebrow">CHAPTER ONE</p><h2 id="map-title" tabindex="-1">The Great Poot Route</h2><p id="map-progress"></p></div>
-          <button type="button" id="title">Title screen</button>
-        </div>
-        <div id="map-regions"></div>
-      </section>
       <div class="powers" id="powers" hidden>
         <button type="button" id="shard" aria-pressed="false"><kbd>1</kbd> Super Shard <strong>1</strong></button>
         <button type="button" id="accident" aria-pressed="false"><kbd>2</kbd> Accidental Explosion <strong>1</strong></button>
