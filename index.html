@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Follow Bobo through 40 playgrounds in Chapter One of Fart Bubbles.">
+    <title>Fart Bubbles</title>
+    <link rel="icon" href="/bubble.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow" id="location">BOBO'S BUBBLE ARCADE</p>
+          <h1>Fart <span>Bubbles</span></h1>
+        </div>
+        <div class="stats">
+          <div class="round-stats" id="round-stats" hidden>
+            <div>SCORE <strong id="score">00000</strong></div>
+            <div>LEFT <strong id="remaining">--</strong></div>
+            <div>COMBO <strong id="combo">--</strong></div>
+            <div>TIME <strong id="time">0.0s</strong></div>
+          </div>
+          <label for="difficulty">Difficulty
+            <select id="difficulty"><option value="relaxed">Relaxed</option><option value="normal" selected>Normal</option><option value="spicy">Spicy</option></select>
+          </label>
+          <button type="button" id="audio" aria-pressed="true" aria-label="Game sound">Sound on</button>
+          <button type="button" id="music" aria-pressed="true" aria-label="Background music">Music on</button>
+          <button type="button" id="pause" hidden>Pause</button>
+        </div>
+      </header>
+      <div id="board" aria-label="Fart Bubbles playfield">
+        <div id="game"></div>
+        <section id="overlay" aria-labelledby="message">
+          <div class="card">
+            <div class="brand" id="brand"><img id="emblem" alt="SONG Labs"><span>SONG LABS PRESENTS</span></div>
+            <p class="eyebrow" id="tagline">CHAPTER ONE</p>
+            <h2 id="message">Fart Bubbles</h2>
+            <p id="detail">A little monkey. A big belly. A surprisingly explosive talent.</p>
+            <p class="stars" id="stars" hidden></p>
+            <p id="goals" hidden></p>
+            <button type="button" id="action">Adventure map</button>
+            <button type="button" id="replay" hidden>Replay stage</button>
+            <button type="button" id="return-map" hidden>Map</button>
+          </div>
+        </section>
+      </div>
+      <section id="map" aria-labelledby="map-title" hidden>
+        <div class="map-head">
+          <div><p class="eyebrow">CHAPTER ONE</p><h2 id="map-title" tabindex="-1">The Great Poot Route</h2><p id="map-progress"></p></div>
+          <button type="button" id="title">Title screen</button>
+        </div>
+        <div id="map-regions"></div>
+      </section>
+      <div class="powers" id="powers" hidden>
+        <button type="button" id="shard" aria-pressed="false"><kbd>1</kbd> Super Shard <strong>1</strong></button>
+        <button type="button" id="accident" aria-pressed="false"><kbd>2</kbd> Accidental Explosion <strong>1</strong></button>
+        <span id="power-detail" role="status">One of each per attempt. Arm a special, then click to fire it.</span>
+      </div>
+      <footer>
+        <span><kbd>Mouse</kbd> Aim</span><span><kbd>Click</kbd> Poot</span>
+        <span><kbd>Right click</kbd> / <kbd>Space</kbd> Swap</span><span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
+        <span><kbd>M</kbd> Sound</span>
+        <span id="audio-status" role="status" hidden>Audio couldn't start. Toggle sound or music to retry.</span>
+        <span id="save-status" role="status" hidden>Campaign progress can't be saved on this device.</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

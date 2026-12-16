@@ -1,0 +1,11 @@
+# Fart Bubbles: Prototype design
+
+- Chapter One contains five regions with eight stages each, on a 1280 x 720 playfield. Seeded fruit runs and authored, mirrored route variants are defined in `src/campaign.ts`. Twin stages move two independent chains; the earliest swept hit chooses the lane, and reaching either gate ends the round.
+- The Phaser scene draws and accepts input. `GameModel` owns the simulation and advances in fixed 60 Hz steps. Tuning lives in `src/game.ts`: 36 px bubbles, 55 px/s chain, 850 px/s shots, and a 160 ms cooldown.
+- The level uses an authored spline sampled into an arc-length table. Each chain bubble stores an ID, color, and ordered distance on the track. 38 px of arc spacing leaves clearance around curves.
+- Collision sweeps each shot against moving bubble centers and chooses the earliest contact. The track tangent determines the insertion side. The front segment moves to make space instead of jumping a bubble diameter in one frame.
+- Matching requires three touching neighbors of the same color. After a match, a cascade is checked only when the two sides touch again. If a target is cleared while another shot is awaiting insertion, that queued shot is discarded.
+- The scene consumes model events to synchronize Bobo's recoil and relief, clouds, pops, and sound with real shots, swept impacts, and resolved matches. Bobo builds pressure while waiting to fire; neither the animation nor the synthesized fart sound delays a shot.
+- Each special uses one charge on launch and leaves the regular queue untouched. Super Shard removes the hit fruit and up to three nearby visible bubbles of the same fruit. Accidental Explosion removes the hit bubble and neighbors within two bubble spacings along the track. Both can open gaps that later produce normal chain reactions.
+- Normal adds 0.27 px/s per stage; Relaxed and Spicy multiply that curve by 0.84 and 1.16. Stage ratings use simulation time (pauses don't count) and actual chain reactions. Browser-local storage tracks best stars and the selected difficulty. The original bossa-lofi loop is synthesized offline on a separate gain bus from game effects.
+- The Windows installer bundles a file-based production build with inlined JavaScript and CSS. The launcher opens the local HTML in app mode; there is no local server, port, or service worker.
