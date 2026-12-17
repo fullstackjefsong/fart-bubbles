@@ -50,6 +50,48 @@ describe('chain', () => {
     ]);
   });
 
+  it('slows a matched lane, reverses it after a cascade, then restores forward speed', () => {
+    const lower = new Track([{ x: 100, y: 565 }, { x: 1150, y: 565 }]);
+    const game = new GameModel(straight, ['sky', 'sky', 'rose', 'rose', 'sky', 'gold'], 683, {
+      second: { track: lower, sequence: ['lime'], head: 530 },
+    });
+    const head = game.lanes[0].chain[5];
+    const otherHead = game.lanes[1].chain[0];
+    const fullStep = game.speed * step();
+    game.fire({ x: shooter.x, y: 180 });
+    advance(game, () => game.score === 300);
+    const beforeSlow = head.s;
+    const otherBefore = otherHead.s;
+    game.tick(step());
+    expect(head.s - beforeSlow).toBeCloseTo(fullStep * .5);
+    expect(otherHead.s - otherBefore).toBeCloseTo(fullStep);
+
+    advance(game, () => game.bestCombo === 2);
+    const beforeReverse = head.s;
+    for (let i = 0; i < 30; i++) game.tick(step());
+    expect(head.s - beforeReverse).toBeCloseTo(-30 * fullStep * .35);
+
+    for (let i = 0; i < 60; i++) game.tick(step());
+    const beforeRecovery = head.s;
+    game.tick(step());
+    expect(head.s - beforeRecovery).toBeCloseTo(fullStep);
+  });
+
+  it('reverses on two quick shot matches even without a cascade', () => {
+    const game = new GameModel(straight, ['rose', 'rose', 'gold', 'lime', 'lime', 'gold'], 724);
+    game.fire({ x: shooter.x, y: 180 });
+    advance(game, () => game.score === 300);
+    game.loaded = 'lime';
+    const target = game.chain.find(bubble => bubble.color === 'lime')!;
+    game.fire(straight.at(target.s));
+    advance(game, () => game.score === 600);
+    expect(game.bestCombo).toBe(1);
+    const head = game.chain.at(-1)!;
+    const before = head.s;
+    game.tick(step());
+    expect(head.s).toBeLessThan(before);
+  });
+
   describe('special bubbles and stage ratings', () => {
     const fruit = ['lime', 'sky', 'lime', 'gold', 'lime', 'rose', 'lime', 'sky'] as const;
     const aim = { x: shooter.x, y: 180 };

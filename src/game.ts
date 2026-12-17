@@ -11,13 +11,17 @@ const colors: Color[] = ['rose', 'lime', 'sky', 'gold'];
 export const tuning = {
   width: 1280, height: 720, radius: 18, spacing: 38, projectileSpeed: 850,
   chainSpeed: 55, cooldown: 0.160, catchUpSpeed: 240, insertionSpeed: 380, step: 1 / 60,
+  matchSlowdown: .5, matchReverse: -.35, matchWindow: 1.25,
 };
 export const shooter = { x: 640, y: 369 };
 const muzzle = 25;
 type Bubble = { id: number; color: Color; s: number };
 type Shot = Point & { color: Color; vx: number; vy: number; special: Special | null };
 type Insertion = { id: number; ahead: boolean; color: Color };
-type Lane = { track: Track; chain: Bubble[]; pending: Insertion[] };
+type Lane = {
+  track: Track; chain: Bubble[]; pending: Insertion[];
+  matchMotion?: { until: number; speedScale: number };
+};
 export type LaneStart = { track: Track; sequence: readonly Color[]; head: number };
 type RoundOptions = { second?: LaneStart; speed?: number; starTime?: number; pickups?: number; seed?: number };
 export type Pickup = Point & { id: number; kind: Special; age: number };
@@ -197,13 +201,14 @@ export class GameModel {
     this.cooldown = Math.max(0, this.cooldown - dt);
     const before = new Map<number, Point>();
     for (const lane of this.lanes) {
-      const { track, chain } = lane;
+      const { track, chain, matchMotion } = lane;
+      const speed = this.speed * (matchMotion && this.elapsed < matchMotion.until ? matchMotion.speedScale : 1);
       const open = chain.slice(0, -1).filter((bubble, i) => !touching(bubble, chain[i + 1]));
       for (let i = chain.length - 1; i >= 0; i--) {
         const bubble = chain[i];
         const front = chain[i + 1];
         before.set(bubble.id, track.at(bubble.s));
-        bubble.s += this.speed * dt;
+        bubble.s += speed * dt;
         // Only a rear segment bordering an open gap pulls forward to close it.
         if (front) bubble.s = Math.min(front.s - tuning.spacing, bubble.s + tuning.catchUpSpeed * dt);
       }
@@ -332,6 +337,11 @@ export class GameModel {
     while (to + 1 < chain.length && chain[to + 1].color === color && touching(chain[to], chain[to + 1])) to++;
     const count = to - from + 1;
     if (count < 3) return;
+    const consecutive = depth > 1 || (lane.matchMotion && this.elapsed < lane.matchMotion.until);
+    lane.matchMotion = {
+      until: this.elapsed + tuning.matchWindow,
+      speedScale: consecutive ? tuning.matchReverse : tuning.matchSlowdown,
+    };
     this.events.push({ kind: 'pop', color, depth, points: this.removeRun(lane, from, to, depth + 1) });
     this.score += count * 100 * depth;
     this.bestCombo = Math.max(this.bestCombo, depth);
