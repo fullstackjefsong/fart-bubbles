@@ -19,12 +19,15 @@ type Shot = Point & { color: Color; vx: number; vy: number; special: Special | n
 type Insertion = { id: number; ahead: boolean; color: Color };
 type Lane = { track: Track; chain: Bubble[]; pending: Insertion[] };
 export type LaneStart = { track: Track; sequence: readonly Color[]; head: number };
-type RoundOptions = { second?: LaneStart; speed?: number; starTime?: number };
+type RoundOptions = { second?: LaneStart; speed?: number; starTime?: number; pickups?: number; seed?: number };
+export type Pickup = Point & { id: number; kind: Special; age: number };
+export const pickupRules = { radius: 24, first: 3, every: 7, life: 13 };
 export type Status = 'playing' | 'won' | 'lost';
 export type GameEvent =
   | { kind: 'shot'; at: Point; angle: number; color: Color; special: Special | null }
   | { kind: 'hit'; at: Point; color: Color }
   | { kind: 'pop'; points: Point[]; color: Color; depth: number; special?: Special }
+  | { kind: 'pickup'; at: Point; special: Special }
   | { kind: 'swap' | 'danger' | 'won' | 'lost' };
 
 export function burstPower(popped: number, depth: number, special?: Special) {
@@ -47,6 +50,7 @@ export function impactTime(from: Point, to: Point, prev: Point, next: Point, rad
   return t <= 1 ? t : Infinity;
 }
 
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const touching = (rear: Bubble, front: Bubble) => front.s - rear.s <= tuning.spacing + 1e-6;
 const visible = ({ x, y }: Point) => x >= tuning.radius && x <= tuning.width - tuning.radius
   && y >= tuning.radius && y <= tuning.height - tuning.radius;
@@ -68,7 +72,11 @@ export class GameModel {
   loaded: Color = 'rose';
   next: Color = 'sky';
   special: Special | null = null;
-  charges: Record<Special, number> = { shard: 1, accident: 1 };
+  charges: Record<Special, number> = { shard: 0, accident: 0 };
+  pickups: Pickup[] = [];
+  private pickupsLeft: number;
+  private nextPickup: number = pickupRules.first;
+  private seed: number;
   private cooldown = 0;
   private colorIndex = 0;
   private nextId = 0;
@@ -86,6 +94,49 @@ export class GameModel {
     }));
     this.speed = options.speed ?? tuning.chainSpeed;
     this.starTime = options.starTime ?? silverTime;
+    this.pickupsLeft = options.pickups ?? 0;
+    this.seed = (options.seed ?? 1) >>> 0 || 1;
+  }
+
+  private random() {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+    return this.seed / 2 ** 32;
+  }
+
+  // Tokens float in open space: off every track, clear of Bobo and of each other.
+  private spawnPickup() {
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const at = { x: 90 + this.random() * (tuning.width - 180), y: 80 + this.random() * (tuning.height - 160) };
+      if (Math.hypot(at.x - shooter.x, at.y - shooter.y) < 150) continue;
+      if (this.pickups.some(p => Math.hypot(p.x - at.x, p.y - at.y) < 120)) continue;
+      if (this.lanes.some(({ track }) => track.samples.some(s => Math.hypot(s.x - at.x, s.y - at.y) < 62))) continue;
+      const kind: Special = this.random() < .5 ? 'shard' : 'accident';
+      this.pickups.push({ ...at, id: this.nextId++, kind, age: 0 });
+      this.pickupsLeft--;
+      return;
+    }
+  }
+
+  private updatePickups(dt: number) {
+    for (const pickup of this.pickups) pickup.age += dt;
+    this.pickups = this.pickups.filter(pickup => pickup.age < pickupRules.life);
+    if (this.pickupsLeft > 0 && this.elapsed >= this.nextPickup) {
+      this.spawnPickup();
+      this.nextPickup = this.elapsed + pickupRules.every;
+    }
+  }
+
+  private collect(shot: Shot, end: Point) {
+    const dx = end.x - shot.x;
+    const dy = end.y - shot.y;
+    const length = dx * dx + dy * dy;
+    this.pickups = this.pickups.filter(pickup => {
+      const t = length ? clamp01(((pickup.x - shot.x) * dx + (pickup.y - shot.y) * dy) / length) : 0;
+      if (Math.hypot(shot.x + dx * t - pickup.x, shot.y + dy * t - pickup.y) > pickupRules.radius + tuning.radius) return true;
+      this.charges[pickup.kind]++;
+      this.events.push({ kind: 'pickup', at: { x: pickup.x, y: pickup.y }, special: pickup.kind });
+      return false;
+    });
   }
 
   get chain() { return this.lanes.flatMap(lane => lane.chain); }
@@ -158,6 +209,7 @@ export class GameModel {
       }
       this.resolveContacts(lane, open);
     }
+    this.updatePickups(dt);
     this.moveShots(dt, before);
     for (const lane of this.lanes) this.insert(lane, dt);
     const gateRoom = Math.min(...this.lanes.map(({ chain, track }) => chain.length ? track.length - chain[chain.length - 1].s : Infinity));
@@ -174,6 +226,7 @@ export class GameModel {
   private moveShots(dt: number, before: Map<number, Point>) {
     this.shots = this.shots.filter(shot => {
       const end = { x: shot.x + shot.vx * dt, y: shot.y + shot.vy * dt };
+      this.collect(shot, end);
       let first = Infinity;
       let collision: { lane: Lane; insert: Insertion } | undefined;
       for (const lane of this.lanes) {

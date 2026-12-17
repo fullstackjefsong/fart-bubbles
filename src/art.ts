@@ -25,6 +25,25 @@ function curve(g: Graphics, color: number, width: number, ...xy: [number, number
   g.lineStyle(width, color).strokePoints(bezier.getPoints(20));
 }
 
+// A floating power token: a gold-ringed bubble with the special's icon, sparkles, and a blink before it fades.
+export function powerToken(g: Graphics, at: Point, kind: Special, clock: number, age: number, life: number) {
+  const left = life - age;
+  if (left < 2.5 && Math.sin(clock * 22) > .2) return;
+  const grow = Math.min(1, age * 4);
+  const r = Math.max(4, (22 + Math.sin(clock * 3.2 + at.x) * 1.6) * (grow * (2 - grow)));
+  const y = at.y + Math.sin(clock * 2.1 + at.x * .01) * 5;
+  g.fillStyle(0xfff1a6, .16 + Math.sin(clock * 5) * .06).fillCircle(at.x, y, r * 1.75);
+  g.lineStyle(3.5, 0xffc93c, .95).strokeCircle(at.x, y, r + 4);
+  bubble(g, { x: at.x, y }, kind === 'shard' ? 'sky' : 'gold', r, kind);
+  for (let i = 0; i < 4; i++) {
+    const a = clock * 1.8 + i * Math.PI / 2;
+    const sx = at.x + Math.cos(a) * (r + 13);
+    const sy = y + Math.sin(a) * (r + 13);
+    const s = 3.5 + Math.sin(clock * 6 + i) * 1.5;
+    g.fillStyle(0xfffbe0, .95).fillTriangle(sx - s, sy, sx + s, sy, sx, sy - s * 2.2).fillTriangle(sx - s, sy, sx + s, sy, sx, sy + s * 2.2);
+  }
+}
+
 export function bubble(g: Graphics, { x, y }: Point, color: Color, r: number, special?: Special | null) {
   const { dark, fill, edge } = palette[color];
   g.fillStyle(dark).fillCircle(x, y, r);
@@ -198,70 +217,74 @@ export function drawBobo(body: Graphics, face: Graphics, angle: number, clock: n
   const pressure = Math.min(1, Math.max(0, (sinceShot - .19) * 3.5)) * (.76 + Math.sin(clock * 5) * .19);
   const tremble = Math.sin(clock * 44) * pressure * 1.25;
   const hop = 8 * Math.sin(cheer * Math.PI);
-  const fur = 0xa96040;
-  const edge = 0x452922;
-  const back = 0xbc7650;
+  const fur = 0xc98a5e;
+  const edge = 0x5a3526;
+  const back = 0xdba070;
+  const cream = 0xffe6c7;
   const mirror = dx < 0 ? -1 : 1;
   const squeeze = scale * (1 - kick * .10 - pressure * .055);
   const shift = (squeeze - 1) * 25 + 7 * kick;
   body.clear().setPosition(center.x - dx * shift, center.y - dy * shift - hop)
     .setRotation(angle).setScale(squeeze, scale * (1 + kick * .14 + pressure * .12) * mirror);
   const curl = Math.sin(clock * 6) * 4 + tremble * 2;
-  curve(body, edge, 10, 4, -15, 20, -35, 27, -51 + curl, 10, -48 + curl);
-  curve(body, back, 6, 4, -15, 20, -35, 27, -51 + curl, 10, -48 + curl);
-  curve(body, edge, 9, 10, -48 + curl, -6, -45 + curl, 2, -33, 10, -38);
-  curve(body, back, 5, 10, -48 + curl, -6, -45 + curl, 2, -33, 10, -38);
-  oval(body, -37, 25, 30, 18, fur, edge);
-  oval(body, -2, 29, 28, 17, fur, edge);
-  oval(body, -22, 0, 92, 63 + bounce * 2 + pressure * 8, fur, edge);
-  oval(body, -34, 10, 54 + pressure * 5, 41 + bounce + pressure * 6, 0xf4bc8c);
-  oval(body, -27, 16, 5, 4, 0xc17a58);
-  oval(body, 5, -12, 41 + kick * 5, 31, back, edge);
-  oval(body, 5, 12, 41 + kick * 5, 31, 0xc98053, edge);
-  oval(body, 16, -9, 15, 11, 0xedab87);
-  oval(body, 16, 11, 15, 11, 0xedab87);
-  oval(body, -35 + pressure * 13, 21 - pressure * 9, 26, 13, back, edge);
+  curve(body, edge, 9, 6, -14, 20, -32, 26, -47 + curl, 11, -45 + curl);
+  curve(body, back, 5, 6, -14, 20, -32, 26, -47 + curl, 11, -45 + curl);
+  oval(body, 11, -45 + curl, 9, 9, back, edge);
+  oval(body, -36, 24, 19, 14, back, edge);
+  oval(body, -12, 27, 19, 14, back, edge);
+  oval(body, -18, 0, 76, 62 + bounce * 2 + pressure * 7, fur, edge);
+  oval(body, -27, 8, 42 + pressure * 4, 36 + bounce + pressure * 5, cream);
+  oval(body, 13, 0, 12 + kick * 4, 15 + kick * 3, 0xf7a9a6);
+  oval(body, -34 + pressure * 10, 18 - pressure * 8, 20, 12, back, edge);
 
   const head = 79 / 1.68 * scale + kick * 6;
-  face.clear().setPosition(center.x - dx * head + tremble, center.y - dy * head - 13 - hop + bounce)
+  face.clear().setPosition(center.x - dx * head + tremble, center.y - dy * head - 17 - hop + bounce)
     .setScale(scale);
-  oval(face, -25, -5, 24, 27, fur, edge);
-  oval(face, 25, -5, 24, 27, fur, edge);
-  oval(face, -26, -5, 13, 16, 0xe9a07c);
-  oval(face, 26, -5, 13, 16, 0xe9a07c);
-  oval(face, 0, 1, 57, 55, back, edge);
-  curve(face, edge, 3, -9, -23, -12, -32, 3, -35, 6, -29);
-  oval(face, -9, -4, 26, 30, 0xffd2a0);
-  oval(face, 9, -4, 26, 30, 0xffd2a0);
-  oval(face, 0, 12, 45 + pressure * 12, 26 + pressure * 4, 0xffd2a0);
-  oval(face, -16 - pressure * 3, 10, 10 + pressure * 6, 7 + pressure * 4, 0xf39985);
-  oval(face, 16 + pressure * 3, 10, 10 + pressure * 6, 7 + pressure * 4, 0xf39985);
+  for (const side of [-1, 1]) {
+    oval(face, side * 33, 0, 23, 25, fur, edge);
+    oval(face, side * 33, 0, 12, 14, 0xf6b9a4);
+  }
+  oval(face, 0, -2, 70, 64, fur, edge);
+  curve(face, 0x3f8a3c, 3, 0, -33, -1, -39, 2, -43, 4, -45);
+  face.fillStyle(0x7cc95a).fillEllipse(10, -46, 15, 8).fillEllipse(-4, -44, 10, 6);
+  face.lineStyle(1.5, 0x3f8a3c).strokeEllipse(10, -46, 15, 8);
+  oval(face, -11, -1, 32, 32, cream);
+  oval(face, 11, -1, 32, 32, cream);
+  oval(face, 0, 12, 52, 30, cream);
+  const blush = 10 + pressure * 5;
+  for (const side of [-1, 1]) {
+    face.fillStyle(0xff9fb2, .85).fillEllipse(side * 21, 12, blush + 2, 6 + pressure * 3);
+    face.lineStyle(1.2, 0xe86a88, .9);
+    for (const k of [-3, 0, 3]) face.lineBetween(side * 21 + k - 1.5, 13.5, side * 21 + k + 1.5, 10.5);
+  }
   const blink = clock % 3.3 > 3.17;
-  for (const x of [-10, 10]) {
-    if (relief) curve(face, edge, 2.4, x - 5, -2, x - 3, -8, x + 3, -8, x + 5, -2);
-    else if (pressure > .45 && cheer === 0) {
-      const side = Math.sign(x);
-      face.lineStyle(2.5, edge).lineBetween(x + side * 5, -13, x - side * 3, -9);
-      face.beginPath().moveTo(x + side * 5, -6).lineTo(x - side * 2, -3).lineTo(x + side * 4, 0).strokePath();
-    } else if (blink) face.lineStyle(2, edge).lineBetween(x - 3, -4, x + 3, -4);
+  for (const x of [-13, 13]) {
+    const side = Math.sign(x);
+    if (relief || cheer > 0) curve(face, edge, 2.6, x - 6, 3, x - 4, -4, x + 4, -4, x + 6, 3);
+    else if (pressure > .45) {
+      face.lineStyle(2.6, edge).beginPath().moveTo(x - side * 5, -4).lineTo(x + side * 4, 0).lineTo(x - side * 5, 4).strokePath();
+    } else if (blink) face.lineStyle(2.4, edge).lineBetween(x - 5, 2, x + 5, 2);
     else {
-      oval(face, x, -4, 13, cheer > 0 ? 18 : 15, 0xfffbdf);
-      oval(face, x + dx * 3, -4 + dy * 3, 7, 9, edge);
-      oval(face, x - 1 + dx * 3, -6 + dy * 3, 2.5, 3, 0xffffff);
+      const px = dx * 1.6;
+      const py = dy * 1.6;
+      oval(face, x + px, 2 + py, 12, 15, 0x2a1712);
+      face.fillStyle(0x6b3b2a).fillEllipse(x + px, 5 + py, 8, 6);
+      face.fillStyle(0xffffff).fillEllipse(x + px - 2.4, -1.5 + py, 5, 6).fillCircle(x + px + 2.6, 5.5 + py, 1.4);
     }
   }
-  oval(face, 0, 5, 8, 5, 0xa45b45);
+  oval(face, 0, 8, 4.5, 3, 0x8a4a3a);
   if (relief || cheer > 0) {
-    face.fillStyle(edge).beginPath().moveTo(-10, 12).lineTo(10, 12)
-      .arc(0, 12, 10, 0, Math.PI).closePath().fillPath();
-    oval(face, 1, 18, 8, 3, 0xf39985);
+    face.fillStyle(edge).beginPath().moveTo(-5, 12).lineTo(5, 12).arc(0, 12, 5, 0, Math.PI).closePath().fillPath();
+    face.fillStyle(0xff8fa3).fillEllipse(0, 15.5, 5, 2.6);
   } else if (pressure > .45) {
-    oval(face, 1, 14, 8, 5, edge);
+    face.lineStyle(2, edge).beginPath().moveTo(-6, 14).lineTo(-3, 12).lineTo(0, 14).lineTo(3, 12).lineTo(6, 14).strokePath();
     if (pressure > .7) {
-      const y = -14 + (clock * 15 % 6);
-      oval(face, 26, y, 5, 8, 0x9ae9ed);
-      face.fillStyle(0xd7faff).fillTriangle(24, y - 1, 25, y - 7, 28, y - 1);
+      const y = -16 + (clock * 15 % 6);
+      oval(face, 28, y, 6, 9, 0x9ae9ed);
+      face.fillStyle(0xd7faff).fillTriangle(26, y - 1, 28, y - 8, 31, y - 1);
     }
+  } else {
+    curve(face, edge, 1.9, -6, 10, -5, 14, -1, 14, 0, 11);
+    curve(face, edge, 1.9, 0, 11, 1, 14, 5, 14, 6, 10);
   }
-  else curve(face, edge, 2.3, -8, 13, -4, 20, 6, 20, 11, 12);
 }

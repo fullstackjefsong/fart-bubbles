@@ -172,6 +172,12 @@ export class JungleSound {
         this.tone(t + .015, .18, note, note * .998, .074, 'triangle');
       }
       if (event.depth >= 3) this.tone(time + .18, .24, 1175 * combo, 1175 * combo, .08, 'sine');
+    } else if (event.kind === 'pickup') {
+      [784, 988, 1175, 1568].forEach((note, i) => {
+        this.tone(time + i * .055, .2, note, note * 1.004, .1, 'triangle');
+        this.tone(time + i * .055, .09, note * 2, note * 2, .045, 'sine');
+      });
+      this.poot(time + .24, 1.35, .12, .14);
     } else if (event.kind === 'danger') {
       for (const delay of [0, .14, .32]) {
         this.tone(time + delay, .135, 142, 56, .19, 'sine');

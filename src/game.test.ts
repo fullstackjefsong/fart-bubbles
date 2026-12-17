@@ -56,6 +56,7 @@ describe('chain', () => {
 
     it('shatters up to four bubbles of the hit fruit without consuming loaded fruit', () => {
       const game = new GameModel(straight, fruit, 646);
+      game.charges = { shard: 1, accident: 1 };
       game.arm('shard');
       game.fire(aim);
       expect(game.charges.shard).toBe(0);
@@ -71,6 +72,7 @@ describe('chain', () => {
 
     it('blasts neighboring fruit regardless of color', () => {
       const game = new GameModel(straight, fruit, 646);
+      game.charges = { shard: 0, accident: 1 };
       game.arm('accident');
       game.fire(aim);
       advance(game, () => game.score > 0);
@@ -79,10 +81,36 @@ describe('chain', () => {
       expect(game.drainEvents()).toContainEqual(expect.objectContaining({ kind: 'pop', special: 'accident' }));
     });
 
+    it('starts without specials and earns one by shooting a floating token', () => {
+      const game = new GameModel(straight, fruit, 646, { pickups: 1, seed: 5 });
+      game.arm('shard');
+      expect(game.special).toBeNull();
+      advance(game, () => game.pickups.length > 0, 400);
+      const [token] = game.pickups;
+      const chain = game.chain.length;
+      game.fire(token);
+      advance(game, () => game.pickups.length === 0, 200);
+      expect(game.charges[token.kind]).toBe(1);
+      expect(game.drainEvents()).toContainEqual({ kind: 'pickup', at: { x: token.x, y: token.y }, special: token.kind });
+      expect(game.chain.length).toBe(chain);
+    });
+
+    it('never spawns more tokens than the round allows and lets unclaimed ones expire', () => {
+      const game = new GameModel(straight, fruit, 0, { pickups: 2, speed: 1, seed: 9 });
+      const seen = new Set<number>();
+      for (let i = 0; i < 60 * 40; i++) {
+        game.tick(tuning.step);
+        for (const pickup of game.pickups) seen.add(pickup.id);
+      }
+      expect(seen.size).toBe(2);
+      expect(game.pickups).toEqual([]);
+    });
+
     it.each([[0, 2], [silverTime, 1]])('rates a win without a combo after %ss of prior play at %s stars', (elapsed, stars) => {
       const game = new GameModel(straight, ['lime'], 532);
       game.elapsed = elapsed;
       expect(game.stars).toBe(0);
+      game.charges.accident = 1;
       game.arm('accident');
       game.fire(aim);
       advance(game, () => game.status === 'won');
@@ -111,6 +139,7 @@ describe('chain', () => {
   it('requires clearing both chains, even when a special destroys the first one', () => {
     const lower = new Track([{ x: 100, y: 565 }, { x: 1150, y: 565 }]);
     const game = new GameModel(straight, ['lime'], 530, { second: { track: lower, sequence: ['lime'], head: 530 } });
+    game.charges = { shard: 1, accident: 1 };
     game.arm('shard');
     game.fire({ x: shooter.x, y: 180 });
     advance(game, () => game.lanes[0].chain.length === 0);

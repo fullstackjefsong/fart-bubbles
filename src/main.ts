@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { bubble, drawBobo, drawLandscape, fartBubble, palette } from './art';
+import { bubble, drawBobo, drawLandscape, fartBubble, palette, powerToken } from './art';
 import { defaultDifficulty, isDifficulty, makeRound, readProgress, regions, stages, unlocked } from './campaign';
-import { burstPower, shooter, specials, tuning, type Color, type Special } from './game';
+import { burstPower, pickupRules, shooter, specials, tuning, type Color, type Special } from './game';
 import { drawMapLife, drawWorldMap } from './map-art';
 import { mapNodes, mapRoute, nodeDistance, regionBanners, stormIsland } from './map-layout';
 import type { Point, Track } from './path';
@@ -273,6 +273,12 @@ class Jungle extends Phaser.Scene {
           .setText(event.special ? `${specials[event.special].name}!` : event.depth > 1 ? `${event.depth}x CHAIN FART!` : 'PFFT-POP!');
         this.calloutAge = .64;
         if (event.depth > 1) this.cheer = 1;
+      } else if (event.kind === 'pickup') {
+        this.puffs.push({ at: event.at, age: 0, kind: 'pop', angle: 0, color: specials[event.special].color, power: 1.6 });
+        this.callout.setPosition(Phaser.Math.Clamp(event.at.x, 90, 1190), event.at.y - 44).setScale(1.15)
+          .setText(`+1 ${specials[event.special].name}!`);
+        this.calloutAge = .9;
+        this.cheer = 1;
       } else if (event.kind === 'won') this.cheer = 1;
     }
   }
@@ -620,7 +626,8 @@ class Jungle extends Phaser.Scene {
     }
     const tip = this.model.special === 'shard' ? 'Super Shard: shatter up to four bubbles of the fruit you hit.'
       : this.model.special === 'accident' ? 'Accidental Explosion: blast the hit bubble and its nearby neighbors.'
-      : 'One of each per attempt. Arm a special, then click to fire it.';
+      : this.model.charges.shard + this.model.charges.accident ? 'Special ready! Press 1 or 2 to arm it, then click to fire.'
+      : 'Shoot the glowing tokens that float in to earn specials.';
     if (powerDetail.textContent !== tip) powerDetail.textContent = tip;
   }
 
@@ -756,6 +763,7 @@ class Jungle extends Phaser.Scene {
     for (const lane of this.model.lanes) {
       for (const member of lane.chain) bubble(g, lane.track.at(member.s), member.color, tuning.radius);
     }
+    for (const pickup of this.model.pickups) powerToken(g, pickup, pickup.kind, this.clock, pickup.age, pickupRules.life);
     this.drawPuffs(g);
     for (const shot of this.model.shots) bubble(g, shot, shot.color, tuning.radius, shot.special);
     drawBobo(this.body, this.face, angle, this.clock, this.clock - this.lastShot, this.cheer);

@@ -2,6 +2,8 @@ import { GameModel, opening, silverTime, tuning, type Color, type LaneStart } fr
 import { jungleTrack, Track } from './path';
 
 export const difficulty = { relaxed: .84, normal: 1, spicy: 1.16 } as const;
+// Special-power tokens offered per attempt; easier settings get more help.
+export const pickupCount = { relaxed: 6, normal: 4, spicy: 2 } as const;
 export type Difficulty = keyof typeof difficulty;
 export const defaultDifficulty: Difficulty = 'normal';
 
@@ -105,6 +107,7 @@ export function makeRound(stage: Stage, setting: Difficulty) {
   const [first, second] = stage.lanes;
   return new GameModel(first.track, first.sequence, first.head, {
     second, speed: stage.speed * difficulty[setting], starTime: stage.starTime,
+    pickups: pickupCount[setting], seed: stage.id * 7919,
   });
 }
 
