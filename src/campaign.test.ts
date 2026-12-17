@@ -28,9 +28,22 @@ describe('Chapter One', () => {
       expect(stages[i].speed - stages[i - 1].speed).toBeGreaterThan(0);
       expect(stages[i].speed - stages[i - 1].speed).toBeLessThan(.3);
     }
-    expect(makeRound(stages[0], 'normal').speed).toBe(tuning.chainSpeed);
+    expect(makeRound(stages[0], 'normal').speed).toBeLessThan(tuning.chainSpeed);
     expect(makeRound(stages[39], 'relaxed').speed).toBeLessThan(makeRound(stages[39], 'normal').speed);
     expect(makeRound(stages[39], 'spicy').speed).toBeGreaterThan(makeRound(stages[39], 'normal').speed);
+  });
+
+  it('gives easier settings shorter chains while keeping the same front bubbles at the head', () => {
+    for (const stage of [stages[0], stages[3], stages[39]]) {
+      const [relaxed, normal, spicy] = (['relaxed', 'normal', 'spicy'] as const).map(setting => makeRound(stage, setting));
+      expect(relaxed.chain.length).toBeLessThan(normal.chain.length);
+      expect(normal.chain.length).toBeLessThan(spicy.chain.length);
+      expect(spicy.chain.length).toBeLessThan(stage.lanes.reduce((sum, lane) => sum + lane.sequence.length, 0));
+      relaxed.lanes.forEach((lane, i) => {
+        expect(lane.chain.at(-1)!.s).toBe(stage.lanes[i].head);
+        expect(lane.chain.at(-1)!.color).toBe(stage.lanes[i].sequence.at(-1));
+      });
+    }
   });
 
   it('keeps adjacent bubbles and simultaneous lanes separated throughout each course', () => {

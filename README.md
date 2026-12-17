@@ -21,7 +21,7 @@ The launcher needs Edge or Chrome, but no local server or open port. To upgrade 
 - The game opens with a short cinematic: a close-up of a perfect bubble pulls back to reveal where it came from. Click or press **Enter** to skip, then click again to open the map. **Title screen** replays the title from the map.
 - The **Adventure map** shows five cartoon worlds, from Banana Jungle to the Cloud Canopy castle. Bobo waits at your current stage and hops ahead when you unlock new ones. Clear a stage to unlock the next; clear both chains on twin-chain stages. Replay any unlocked stage.
 - Earn one star for clearing, two for meeting that stage's time target, and three for also triggering a 2x chain reaction. The map shows your saved best for each stage. The last stage reveals a Chapter Two teaser.
-- **Normal** is the default. Choose **Relaxed** or **Spicy** from the map to slow down or speed up the chains. The setting is saved and applies to the next round.
+- **Normal** is the default. Choose **Relaxed** or **Spicy** from the map. Relaxed chains are about a third slower and 40% shorter than the base stage, Normal is about 15% slower and 20% shorter, and Spicy runs near full speed and length. The setting is saved and applies to the next round.
 
 ## Develop
 

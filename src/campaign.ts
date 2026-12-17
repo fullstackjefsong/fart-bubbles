@@ -1,7 +1,13 @@
 import { GameModel, opening, silverTime, tuning, type Color, type LaneStart } from './game';
 import { jungleTrack, Track } from './path';
 
-export const difficulty = { relaxed: .84, normal: 1, spicy: 1.16 } as const;
+// Multipliers on each stage's base chain speed and bubble count.
+export const difficulty = {
+  relaxed: { speed: .66, bubbles: .6 },
+  normal: { speed: .85, bubbles: .8 },
+  spicy: { speed: 1.02, bubbles: .95 },
+} as const;
+const minimumBubbles = 8;
 // Special-power tokens offered per attempt; easier settings get more help.
 export const pickupCount = { relaxed: 6, normal: 4, spicy: 2 } as const;
 export type Difficulty = keyof typeof difficulty;
@@ -104,9 +110,12 @@ export const stages: readonly Stage[] = regions.flatMap((region, regionIndex) =>
 );
 
 export function makeRound(stage: Stage, setting: Difficulty) {
-  const [first, second] = stage.lanes;
+  const { speed, bubbles } = difficulty[setting];
+  // The head bubble is last in a sequence, so trimming drops bubbles from the back of the chain.
+  const [first, second] = stage.lanes.map(lane => ({ ...lane, sequence: lane.sequence.slice(
+    -Math.max(minimumBubbles, Math.round(lane.sequence.length * bubbles))) }));
   return new GameModel(first.track, first.sequence, first.head, {
-    second, speed: stage.speed * difficulty[setting], starTime: stage.starTime,
+    second, speed: stage.speed * speed, starTime: stage.starTime,
     pickups: pickupCount[setting], seed: stage.id * 7919,
   });
 }
